@@ -34,15 +34,22 @@ function cheminDansLangue(cible) {
   return chemin + search + hash
 }
 
-// Liens de bascule posés dans les deux navbars (Webstudio) : #lang-fr, #lang-en.
-const SELECTEUR = '#lang-fr, #lang-en'
-const cibleDuLien = (lien) => (lien.id === 'lang-fr' ? 'fr' : 'en')
+// Liens de bascule posés dans Webstudio :
+//   #lang-fr, #lang-en → navbar desktop, un lien par langue ;
+//   #lang-switch       → menu mobile, un seul lien « fr / eng » qui bascule
+//                        vers l'AUTRE langue.
+const SELECTEUR = '#lang-fr, #lang-en, #lang-switch'
+function cibleDuLien(lien) {
+  if (lien.id === 'lang-switch') return langueCourante() === 'fr' ? 'en' : 'fr'
+  return lien.id === 'lang-fr' ? 'fr' : 'en'
+}
 
 // Met à jour href et état actif. Appelé au survol / focus, pour que l'adresse
 // affichée en bas du navigateur soit juste même si React a remis `#`.
 function prepareLien(lien) {
   const cible = cibleDuLien(lien)
   lien.setAttribute('href', cheminDansLangue(cible))
+  if (lien.id === 'lang-switch') return // bascule : jamais « active »
   if (cible === langueCourante()) lien.setAttribute('aria-current', 'true')
   else lien.removeAttribute('aria-current')
 }
